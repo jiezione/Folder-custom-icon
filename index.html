@@ -1,104 +1,355 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Windows文件夹自定义相对图标 · 通用教程</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @layer base {
-            body {
-                background-color: #121214;
-                color: #e4e4e7;
-            }
+        /* ===== 主题变量 ===== */
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #121214;
+            --text: #e4e4e7;
+            --muted: #a1a1aa;
+            --card-bg: #18181b;
+            --card-border: #3f3f46;
+            --h1: #38bdf8;
+            --h2: #fbbf24;
+            --h2-danger: #f87171;
+            --code-bg: #27272a;
+            --code-text: #6ee7b7;
+            --inline-bg: #27272a;
+            --inline-text: #e4e4e7;
+            --btn-bg: #3f3f46;
+            --btn-bg-hover: #52525b;
+            --btn-text: #fafafa;
+            --toggle-bg: #27272a;
+            --toggle-border: #52525b;
+            --toggle-text: #fbbf24;
+            --shadow: none;
+        }
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg: #f6f7f9;
+            --text: #27272a;
+            --muted: #6b7280;
+            --card-bg: #ffffff;
+            --card-border: #e4e4e7;
+            --h1: #0284c7;
+            --h2: #b45309;
+            --h2-danger: #dc2626;
+            --code-bg: #f4f4f5;
+            --code-text: #047857;
+            --inline-bg: #f0f1f3;
+            --inline-text: #27272a;
+            --btn-bg: #e4e4e7;
+            --btn-bg-hover: #d4d4d8;
+            --btn-text: #27272a;
+            --toggle-bg: #ffffff;
+            --toggle-border: #d4d4d8;
+            --toggle-text: #b45309;
+            --shadow: 0 1px 2px rgba(0,0,0,.04);
+        }
+
+        /* ===== 基础 ===== */
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            padding: 2.5rem 1.5rem 4rem;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+            line-height: 1.65;
+            transition: background .25s ease, color .25s ease;
+        }
+        .wrap { max-width: 768px; margin: 0 auto; }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--h1);
+            margin: 0 0 1.5rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: .5rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: background .25s ease, border-color .25s ease;
+        }
+        .card:last-of-type { margin-bottom: 0; }
+        .card h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--h2);
+            margin: 0 0 .75rem;
+        }
+        .card h2.danger { color: var(--h2-danger); }
+        .card p {
+            color: var(--muted);
+            margin: 0 0 .5rem;
+            font-size: .95rem;
+        }
+        .card p:last-child { margin-bottom: 0; }
+        .card ul {
+            margin: 0;
+            padding-left: 1.2rem;
+            color: var(--text);
+        }
+        .card ul li { margin-bottom: .5rem; font-size: .95rem; }
+        .card ul li:last-child { margin-bottom: 0; }
+        .white { color: var(--text); font-weight: 500; }
+
+        code.inl {
+            background: var(--inline-bg);
+            color: var(--inline-text);
+            padding: .1rem .35rem;
+            border-radius: .25rem;
+            font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+            font-size: .875em;
+        }
+
+        /* ===== 代码块 ===== */
+        .code-box { position: relative; margin-bottom: .75rem; }
+        .code-box:last-child { margin-bottom: 0; }
+        pre {
+            margin: 0;
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: .75rem 5.5rem .75rem .75rem;
+            border-radius: .375rem;
+            font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+            font-size: .875rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre;
+            transition: background .25s ease, color .25s ease;
+        }
+        .copy-btn {
+            position: absolute;
+            top: .5rem;
+            right: .5rem;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            border-radius: .25rem;
+            padding: .25rem .75rem;
+            font-size: .8125rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background .15s ease;
+            white-space: nowrap;
+        }
+        .copy-btn:hover { background: var(--btn-bg-hover); }
+
+        .spacer { height: .75rem; }
+
+        /* ===== 主题切换按钮 ===== */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 50;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: var(--toggle-bg);
+            color: var(--toggle-text);
+            border: 1px solid var(--toggle-border);
+            border-radius: 999px;
+            padding: .4rem .9rem;
+            font-size: .875rem;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: background .25s ease, border-color .25s ease, color .25s ease;
+        }
+        .theme-toggle:hover { filter: brightness(1.12); }
+
+        @media (max-width: 640px) {
+            body { padding: 4rem 1rem 3rem; }
+            pre { font-size: .8125rem; padding-right: 4.75rem; }
         }
     </style>
 </head>
-<body class="min-h-screen p-6 md:p-10">
-    <div class="max-w-3xl mx-auto">
-        <h1 class="text-2xl font-bold text-sky-400 mb-6">Windows文件夹自定义图标（移动文件夹图标不失效）</h1>
+<body>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <span id="themeIcon">☀️</span><span id="themeLabel">亮色</span>
+    </button>
 
-        <div class="bg-zinc-900 rounded-lg p-5 mb-6 border border-zinc-700">
-            <h2 class="text-lg font-semibold text-amber-400 mb-3">前置准备</h2>
-            <ul class="space-y-2 text-zinc-300">
-                <li>1. 打开目标文件夹，顶部【查看】→ 勾选：<span class="text-white">文件扩展名、隐藏的项目</span></li>
-                <li>2. 图标文件 <code class="bg-zinc-800 px-1 rounded">a.ico</code> 放在该文件夹根目录，文件名严格为 a.ico</li>
+    <div class="wrap">
+        <h1>Windows文件夹自定义图标（移动文件夹图标不失效）</h1>
+
+        <div class="card">
+            <h2>前置准备</h2>
+            <ul>
+                <li>1. 打开目标文件夹，顶部【查看】→ 勾选：<span class="white">文件扩展名、隐藏的项目</span></li>
+                <li>2. 图标文件 <code class="inl">a.ico</code> 放在该文件夹根目录，文件名严格为 a.ico</li>
                 <li>3. 右键 a.ico → 属性 → 如有【解除锁定】按钮，点击解除锁定</li>
             </ul>
         </div>
 
-        <div class="bg-zinc-900 rounded-lg p-5 mb-6 border border-zinc-700">
-            <h2 class="text-lg font-semibold text-amber-400 mb-3">① 创建 desktop.ini</h2>
-            <p class="text-zinc-400 mb-2">在文件夹内新建文本文档，粘贴下面内容：</p>
-            <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">
-[.ShellClassInfo]
+        <div class="card">
+            <h2>① 创建 desktop.ini</h2>
+            <p>在文件夹内新建文本文档，粘贴下面内容：</p>
+            <div class="code-box">
+<pre>[.ShellClassInfo]
 IconFile=a.ico
-IconIndex=0
-</pre>
-                <button onclick="copyCode(this)" data-code="[.ShellClassInfo]
+IconIndex=0</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="[.ShellClassInfo]
 IconFile=a.ico
-IconIndex=0" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
+IconIndex=0">复制</button>
             </div>
-            <p class="text-zinc-400 mt-2">另存为：<span class="text-white">desktop.ini</span>，保存类型：所有文件，编码：UTF-8</p>
+            <p>另存为：<span class="white">desktop.ini</span>，保存类型：所有文件，编码：UTF-8</p>
         </div>
 
-        <div class="bg-zinc-900 rounded-lg p-5 mb-6 border border-zinc-700">
-            <h2 class="text-lg font-semibold text-amber-400 mb-3">② CMD命令操作（逐行复制，一行一回车执行）</h2>
-            <p class="text-zinc-400 mb-2">在目标文件夹地址栏输入 <code class="bg-zinc-800 px-1 rounded">cmd</code> 回车，打开当前目录的CMD。</p>
-            <div class="space-y-3">
-                <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">attrib +h +s desktop.ini</pre>
-                    <button onclick="copyCode(this)" data-code="attrib +h +s desktop.ini" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
-                </div>
-                <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">attrib +h a.ico</pre>
-                    <button onclick="copyCode(this)" data-code="attrib +h a.ico" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
-                </div>
-                <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">attrib +r "你的文件夹名称"</pre>
-                    <button onclick="copyCode(this)" data-code="attrib +r &quot;你的文件夹名称&quot;" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
-                </div>
-                <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">taskkill /f /im explorer.exe && start explorer.exe</pre>
-                    <button onclick="copyCode(this)" data-code="taskkill /f /im explorer.exe && start explorer.exe" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
-                </div>
+        <div class="card">
+            <h2>② CMD命令操作（逐行复制，一行一回车执行）</h2>
+            <p>在目标文件夹地址栏输入 <code class="inl">cmd</code> 回车，打开当前目录的CMD。两个文件一并设置<span class="white">隐藏 + 系统文件</span>属性：</p>
+            <div class="code-box">
+<pre>attrib +h +s a.ico</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="attrib +h +s a.ico">复制</button>
             </div>
-            <p class="text-zinc-400 mt-2">⚠️ 将第三行命令里 <span class="text-white">"你的文件夹名称"</span> 替换为当前文件夹真实名字，带空格必须保留双引号</p>
+            <div class="code-box">
+<pre>attrib +h +s desktop.ini</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="attrib +h +s desktop.ini">复制</button>
+            </div>
+            <p>参数说明：<code class="inl">+h</code> 隐藏、<code class="inl">+s</code> 系统文件属性，可同时生效</p>
         </div>
 
-        <div class="bg-zinc-900 rounded-lg p-5 mb-6 border border-zinc-700">
-            <h2 class="text-lg font-semibold text-amber-400 mb-3">PowerShell（可选，清除文件安全锁定）</h2>
-            <div class="space-y-3">
-                <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">Unblock-File .\a.ico</pre>
-                    <button onclick="copyCode(this)" data-code="Unblock-File .\a.ico" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
-                </div>
-                <div class="relative">
-<pre class="bg-zinc-800 p-3 rounded text-emerald-300 overflow-x-auto">Unblock-File .\desktop.ini</pre>
-                    <button onclick="copyCode(this)" data-code="Unblock-File .\desktop.ini" class="absolute top-2 right-2 bg-zinc-700 hover:bg-zinc-600 px-3 py-1 rounded text-sm">复制</button>
-                </div>
+        <div class="card">
+            <h2>③ CMD命令操作（刷新文件夹图标项并确认生效）</h2>
+            <p>先刷新图标缓存，不闪屏；图标仍未变化再重启资源管理器强制重读 desktop.ini：</p>
+            <div class="code-box">
+<pre>ie4uinit.exe -show</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="ie4uinit.exe -show">复制</button>
+            </div>
+            <div class="code-box">
+<pre>taskkill /f /im explorer.exe &amp;&amp; start explorer.exe</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="taskkill /f /im explorer.exe && start explorer.exe">复制</button>
+            </div>
+            <p>✅ 确认：文件夹显示为 <span class="white">a.ico</span> 的图标，且 <span class="white">a.ico</span>、<span class="white">desktop.ini</span> 在资源管理器中已不可见，即设置成功</p>
+        </div>
+
+        <div class="card">
+            <h2>PowerShell（设置 / 撤销，二选一执行）</h2>
+            <p>在文件夹内地址栏输入 <code class="inl">powershell</code> 回车，逐行执行。设置隐藏 + 系统：</p>
+            <div class="code-box">
+<pre>attrib +h +s .\a.ico
+attrib +h +s .\desktop.ini
+ie4uinit.exe -show</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="attrib +h +s .\a.ico
+attrib +h +s .\desktop.ini
+ie4uinit.exe -show">复制</button>
+            </div>
+            <div class="code-box">
+<pre>Stop-Process -Name explorer -Force; Start-Process explorer</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="Stop-Process -Name explorer -Force; Start-Process explorer">复制</button>
+            </div>
+            <p>注：PowerShell 5.1 不支持 <code class="inl">&amp;&amp;</code>，两条命令用 <code class="inl">;</code> 连接；最后一行仅在刷新缓存无效时执行</p>
+        </div>
+
+        <div class="card">
+            <h2 class="danger">撤销（取消隐藏 + 系统属性）</h2>
+            <p>要替换 a.ico、修改 desktop.ini 或取消图标前，先把属性撤掉：</p>
+            <div class="code-box">
+<pre>attrib -h -s a.ico</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="attrib -h -s a.ico">复制</button>
+            </div>
+            <div class="code-box">
+<pre>attrib -h -s desktop.ini</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="attrib -h -s desktop.ini">复制</button>
+            </div>
+            <div class="code-box">
+<pre>ie4uinit.exe -show</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="ie4uinit.exe -show">复制</button>
+            </div>
+            <div class="code-box">
+<pre>taskkill /f /im explorer.exe &amp;&amp; start explorer.exe</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="taskkill /f /im explorer.exe && start explorer.exe">复制</button>
+            </div>
+            <p>PowerShell 撤销写法：</p>
+            <div class="code-box">
+<pre>attrib -h -s .\a.ico
+attrib -h -s .\desktop.ini
+ie4uinit.exe -show
+Stop-Process -Name explorer -Force; Start-Process explorer</pre>
+                <button class="copy-btn" onclick="copyCode(this)" data-code="attrib -h -s .\a.ico
+attrib -h -s .\desktop.ini
+ie4uinit.exe -show
+Stop-Process -Name explorer -Force; Start-Process explorer">复制</button>
             </div>
         </div>
 
-        <div class="bg-zinc-900 rounded-lg p-5 border border-zinc-700">
-            <h2 class="text-lg font-semibold text-red-400 mb-3">重要规则</h2>
-            <ul class="space-y-2 text-zinc-300">
-                <li>✅ 移动/复制文件夹时，<code class="bg-zinc-800 px-1 rounded">a.ico</code> 和 <code class="bg-zinc-800 px-1 rounded">desktop.ini</code> 必须一起带走</li>
-                <li>✅ <code class="bg-zinc-800 px-1 rounded">attrib +r</code> 设置文件夹只读标记，是自定义图标生效的必要条件</li>
-                <li>✅ 使用相对路径，更换盘符、移动路径，图标依旧正常显示</li>
+        <div class="card">
+            <h2 class="danger">重要规则</h2>
+            <ul>
+                <li>✅ 移动/复制文件夹时，<code class="inl">a.ico</code> 和 <code class="inl">desktop.ini</code> 必须一起带走</li>
+                <li>✅ <code class="inl">desktop.ini</code> 中必须使用相对文件名 <code class="inl">IconFile=a.ico</code>，更换盘符、移动路径图标依旧正常</li>
+                <li>✅ 属性设置完必须刷新一次（<code class="inl">ie4uinit.exe -show</code>），否则资源管理器仍读旧缓存</li>
+                <li>✅ 勾选「显示受保护的操作系统文件」后仍可看到这两个文件，+s +h 只是属性标记，不是真正的系统文件</li>
             </ul>
         </div>
     </div>
 
     <script>
+        // ===== 主题切换 =====
+        (function () {
+            var root = document.documentElement;
+            var btn = document.getElementById('themeToggle');
+            var icon = document.getElementById('themeIcon');
+            var label = document.getElementById('themeLabel');
+
+            function apply(theme) {
+                root.setAttribute('data-theme', theme);
+                if (theme === 'dark') {
+                    icon.textContent = '☀️';
+                    label.textContent = '亮色';
+                } else {
+                    icon.textContent = '🌙';
+                    label.textContent = '暗色';
+                }
+                try { localStorage.setItem('jiefm-theme', theme); } catch (e) {}
+            }
+
+            var saved = null;
+            try { saved = localStorage.getItem('jiefm-theme'); } catch (e) {}
+            if (!saved) {
+                saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            apply(saved);
+
+            btn.addEventListener('click', function () {
+                apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+            });
+        })();
+
+        // ===== 复制 =====
         function copyCode(btn) {
-            const code = btn.dataset.code;
-            navigator.clipboard.writeText(code).then(()=>{
-                const oldText = btn.innerText;
-                btn.innerText = "已复制";
-                setTimeout(()=> btn.innerText = oldText, 1200);
-            })
+            var code = btn.dataset.code;
+            var done = function () {
+                var oldText = btn.innerText;
+                btn.innerText = '已复制';
+                setTimeout(function () { btn.innerText = oldText; }, 1200);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(done).catch(function () { fallback(code, done); });
+            } else {
+                fallback(code, done);
+            }
+        }
+        function fallback(text, cb) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); cb(); } catch (e) {}
+            document.body.removeChild(ta);
         }
     </script>
 </body>
